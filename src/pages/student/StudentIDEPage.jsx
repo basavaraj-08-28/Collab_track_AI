@@ -11,7 +11,6 @@ import {
 import {
   Play,
   RotateCcw,
-  Sparkles,
   Save,
   Download,
   FileCode,
@@ -54,11 +53,6 @@ export const StudentIDEPage = () => {
   const [activeOutputTab, setActiveOutputTab] = useState('preview'); // 'preview', 'terminal', 'console'
   const [previewViewport, setPreviewViewport] = useState('desktop'); // 'desktop', 'mobile'
   const [webPreviewKey, setWebPreviewKey] = useState(0);
-
-  // AI Assistant Drawer
-  const [aiPanelOpen, setAiPanelOpen] = useState(false);
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiResponse, setAiResponse] = useState('');
 
   // Fetch student's assigned projects for context
   useEffect(() => {
@@ -151,31 +145,6 @@ export const StudentIDEPage = () => {
       setOutputStatus('error');
     } finally {
       setIsRunning(false);
-    }
-  };
-
-  // AI Helper: Explain / Debug with Gemini Assistant
-  const handleAskAI = async (mode = 'explain') => {
-    setAiPanelOpen(true);
-    setAiLoading(true);
-    setAiResponse('');
-
-    const activeCode = files[activeFileName] || '';
-    let prompt = '';
-
-    if (mode === 'debug') {
-      prompt = `I am getting an error while running my ${currentLang.name} code.\n\nCode:\n\`\`\`${currentLang.monacoLang}\n${activeCode}\n\`\`\`\n\nTerminal Output / Error:\n${terminalOutput}\n\nPlease identify why this error happened and give me the exact corrected code snippet with a simple explanation.`;
-    } else {
-      prompt = `Please review and explain my ${currentLang.name} code for our student group project:\n\n\`\`\`${currentLang.monacoLang}\n${activeCode}\n\`\`\`\n\nHighlight strengths, potential bugs, and suggest 1-2 improvements.`;
-    }
-
-    try {
-      const res = await studentService.chatWithAI(prompt, selectedProjectId ? Number(selectedProjectId) : null);
-      setAiResponse(res.response || res.message || 'No AI response received.');
-    } catch (err) {
-      setAiResponse(`Failed to contact AI Assistant: ${err.message}`);
-    } finally {
-      setAiLoading(false);
     }
   };
 
@@ -297,15 +266,6 @@ export const StudentIDEPage = () => {
               <Play className="w-3.5 h-3.5 fill-current" />
             )}
             <span>{currentLang.category === 'web' ? 'Update Preview' : 'Run'}</span>
-          </button>
-
-          <button
-            onClick={() => handleAskAI('explain')}
-            className="px-3 py-1.5 bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 hover:text-white border border-indigo-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
-            title="AI Code Assistant"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">Ask AI</span>
           </button>
 
           <button
@@ -603,71 +563,11 @@ export const StudentIDEPage = () => {
                       Copy Output
                     </button>
                   </div>
-
-                  {outputStatus === 'error' && (
-                    <button
-                      onClick={() => handleAskAI('debug')}
-                      className="flex items-center gap-1.5 text-rose-400 hover:text-rose-300 font-bold transition-colors"
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      <span>✨ Fix Error with AI</span>
-                    </button>
-                  )}
                 </div>
               </div>
             )}
           </div>
         </aside>
-
-        {/* AI Assistant Side Drawer */}
-        {aiPanelOpen && (
-          <div className="absolute top-0 right-0 bottom-0 w-80 sm:w-96 bg-slate-900 border-l border-indigo-500/30 shadow-2xl z-20 flex flex-col">
-            <div className="p-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
-              <div className="flex items-center gap-2 text-indigo-400 font-bold text-xs">
-                <Sparkles className="w-4 h-4 text-indigo-400" />
-                <span>Gemini Code Assistant</span>
-              </div>
-              <button
-                onClick={() => setAiPanelOpen(false)}
-                className="text-slate-400 hover:text-white p-1 text-xs"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="flex-1 p-4 overflow-y-auto text-xs space-y-3 leading-relaxed text-slate-300">
-              {aiLoading ? (
-                <div className="flex flex-col items-center justify-center h-48 space-y-3 text-slate-400">
-                  <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                  <span>Analyzing code with Gemini AI...</span>
-                </div>
-              ) : aiResponse ? (
-                <div className="whitespace-pre-wrap">{aiResponse}</div>
-              ) : (
-                <p className="text-slate-500 italic">
-                  Ask AI to review, explain, or suggest improvements to your team&apos;s project code.
-                </p>
-              )}
-            </div>
-
-            <div className="p-3 border-t border-slate-800 bg-slate-950 flex gap-2">
-              <button
-                onClick={() => handleAskAI('explain')}
-                disabled={aiLoading}
-                className="flex-1 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition-all disabled:opacity-50"
-              >
-                Explain Code
-              </button>
-              <button
-                onClick={() => handleAskAI('debug')}
-                disabled={aiLoading}
-                className="flex-1 py-1.5 bg-slate-800 hover:bg-slate-700 text-indigo-300 rounded-lg text-xs font-bold transition-all disabled:opacity-50"
-              >
-                Debug Error
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

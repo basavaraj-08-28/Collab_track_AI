@@ -169,14 +169,6 @@ export const studentService = {
     } catch (err) {
       return [];
     }
-  },
-
-  async chatWithAI(message) {
-    try {
-      return await api.post('/student/ai/chat', { message });
-    } catch (err) {
-      throw err;
-    }
   }
 };
 

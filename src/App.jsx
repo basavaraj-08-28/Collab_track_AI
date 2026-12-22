@@ -33,8 +33,6 @@ const ReportsPage = lazy(() => import('./pages/instructor/ReportsPage'));
 const InstructorProfilePage = lazy(() => import('./pages/instructor/InstructorProfilePage'));
 const InstructorNotificationsPage = lazy(() => import('./pages/instructor/InstructorNotificationsPage'));
 
-const StudentAIChatbot = lazy(() => import('./components/AI/StudentAIChatbot'));
-
 const PageFallback = () => (
   <div className="min-h-[40vh] flex flex-col items-center justify-center p-8 space-y-3">
     <div className="w-7 h-7 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
@@ -43,7 +41,7 @@ const PageFallback = () => (
 );
 
 const AppContent = () => {
-  const { role, currentPage } = useAuth();
+  const { currentPage } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const renderPage = () => {
@@ -128,13 +126,6 @@ const AppContent = () => {
           </Suspense>
         </main>
       </div>
-
-      {/* Student AI Assistant Floating Chatbot */}
-      {role === 'student' && (
-        <Suspense fallback={null}>
-          <StudentAIChatbot />
-        </Suspense>
-      )}
     </div>
   );
 };
